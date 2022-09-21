@@ -300,7 +300,7 @@ $ astk diffSplice -psi result/fb_e11_based/psi/fb_SE_e1*.psi \
 
 #### sigFilter
 
-**sigFilter** is using for filter significant differential splicing event according to PSI and p-value. It will generate significant  differential splicing events and associated PSI files. **sf** is short alias of **sigFilter**.
+**sigFilter** is using for filter significant differential splicing event according to dPSI and p-value. It will generate significant  differential splicing events and associated PSI files. **sf** is short alias of **sigFilter**.
 
 ```bash
 $ astk sf -i result/fb_e11_based/dpsi/fb_SE_e10_p0.dpsi \
