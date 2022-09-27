@@ -1,39 +1,71 @@
 # Introduction
 
-**ASTK** is a command line software for comprehensive alternative splicing analysis(AS) analyses including AS event analysis, AS gene function analysis, potential regulatory mechanism analysis of AS.
+**ASTK** is a command line software for comprehensive alternative splicing analysis(AS) analyses including AS event analysis, splicing sites sequence feature extraction, AS gene function analysis, potential regulatory mechanism analysis of AS.
 
 ---
 
+
 # Installation
+
+## General installation
+
+Create a virtual environment for ASTK, although this is not necessary.
 
 ```bash
 ## create a new conda environment for astk and install python and R
-$ conda create -n astk -c conda-forge r-base=4.1 python=3.8 -y
+$ conda create -n astk -c conda-forge -c bioconda r-base=4.1 python=3.8 -y
+$ conda create -n astk -c bioconda bedtools meme -y
 ## activate conda environment
 $ conda activate astk
+```
 
+install ASTK using pip
+
+```bash
 ## install the development version from github
 $ pip install git+https://github.com/huang-sh/astk.git@dev
 
-
 ```
 
-After installed **astk**, you should install **astk**' dependent R packages with:
+After installed **astk**, you should install **astk**' dependent R packages.
+Then you can set a existing R executable binary file path, it will save lots of time and resource to install R packages.
+
+It is an example, you can get yours R PATH in your own machine.
+
+```bash
+$ conda activate R41
+$ which R
+~/software/anaconda/envs/R41/bin/R
+```
+
+Configure the R path.
+
+```bash
+astk config -R ~/software/anaconda/envs/R41/bin/R
+```
+
+> Note that this is not required if you don't have R.
+
+And install R packages with:
 
 ```bash
 $ astk install -r 
 ...
 ```
 
-### ASTK docker image
+> Note, Some R packages may fail to install, you can refer to FAQs for some solutions.
 
-It is recommended to use ASTK docker image because all dependencies have been installed in ASTK docker images.
+## Docker installation
 
+This way will save much time to install software.
+
+```bash
+$ docker pull huangshing/astk
+ 
 ```
-$ docker pull huangshing/astk:latest
-```
 
-### ASKT docker iamge Usage
+### astk docker usage
+
 
 We could create a shortcut for the docker command with alias command. It is convenient for us to run the docker version of ASTK multiple times.
 
@@ -75,11 +107,9 @@ Options:
   --split TEXT                  name split symbol and index
   -h, --help                    Show this message and exit.
 
-
 ```
 
-
-### Command
+# Command
 
 **ASTK** works with a command/subcommand structure:
 
@@ -647,7 +677,8 @@ Arguments:
 * -g: genome assembly
 * -o: output
 
-### FAQs
+
+# FAQs
 
 **ERROR: compilation failed for package ‘magick’**
 
