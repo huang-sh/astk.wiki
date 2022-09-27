@@ -1,10 +1,10 @@
-### Introduction
+# Introduction
 
 **ASTK** is a command line software for comprehensive alternative splicing analysis(AS) analyses including AS event analysis, AS gene function analysis, potential regulatory mechanism analysis of AS.
 
 ---
 
-### Installation
+# Installation
 
 ```bash
 ## create a new conda environment for astk and install python and R
@@ -32,6 +32,52 @@ It is recommended to use ASTK docker image because all dependencies have been in
 ```
 $ docker pull huangshing/astk:latest
 ```
+
+### ASKT docker iamge Usage
+
+We could create a shortcut for the docker command with alias command. It is convenient for us to run the docker version of ASTK multiple times.
+
+```bash
+$ alias astkdocker="docker run --rm -v /home/test/project:/project -e MY_USER=$(id -u) huangshing/astk"
+```
+
+Please replace `/home/test/project`  with your path. This directory should contain some reference files and all files you need to analyze.
+
+```
+$ ll -h | cut -d " " -f 5-
+
+  446M Aug 12 21:08 ATAC.e16.5.fb.bigwig
+    27 Aug  8 16:40 data
+  1.4G Aug  8 22:03 gencode.v38.annotation.gtf
+  847M Aug  8 17:35 gencode.vM25.annotation.gtf
+  2.6G Aug  8 17:35 GRCm38.primary_assembly.genome.fa
+
+```
+
+And then we just run astk like:
+
+```
+$ astkdocker astk meta -h
+Usage: astk meta [OPTIONS]
+
+  generate metadata template file
+
+Options:
+  -p1, --control PATH           file path for condtion 1  [required]
+  -p2, --treatment PATH         file path for condtion 2  [required]
+  -gn, --groupName TEXT         group name
+  -repN, --replicate INTEGER    replicate, number
+  -o, --output PATH             metadata output path  [required]
+  -repN1, --replicate1 INTEGER  replicate1, number
+  -repN2, --replicate2 INTEGER  replicate2, number
+  --condition TEXT              condition name
+  -fn, --filename               file name
+  --split TEXT                  name split symbol and index
+  -h, --help                    Show this message and exit.
+
+
+```
+
 
 ### Command
 
@@ -99,84 +145,11 @@ astk subcommand options
 * **install**: install other dependent software
 * **list**: list 20 orgnism annotation OrgDb
 
-### ASKT docker iamge Usage
+# Usage
 
-We could create a shortcut for the docker command with alias command. It is convenient for us to run the docker version of ASTK multiple times.
+## Preparation
 
-```bash
-$ alias astkdocker="docker run --rm -v /home/test/project:/project -e MY_USER=$(id -u) huangshing/astk"
-```
-
-Please replace `/home/test/project`  with your path. This directory should contain some reference files and all files you need to analyze.
-
-```
-$ ll -h | cut -d " " -f 5-
-
-  446M Aug 12 21:08 ATAC.e16.5.fb.bigwig
-    27 Aug  8 16:40 data
-  1.4G Aug  8 22:03 gencode.v38.annotation.gtf
-  847M Aug  8 17:35 gencode.vM25.annotation.gtf
-  2.6G Aug  8 17:35 GRCm38.primary_assembly.genome.fa
-
-```
-
-And then we just run astk like:
-
-```
-$ astkdocker astk meta -h
-Usage: astk meta [OPTIONS]
-
-  generate metadata template file
-
-Options:
-  -p1, --control PATH           file path for condtion 1  [required]
-  -p2, --treatment PATH         file path for condtion 2  [required]
-  -gn, --groupName TEXT         group name
-  -repN, --replicate INTEGER    replicate, number
-  -o, --output PATH             metadata output path  [required]
-  -repN1, --replicate1 INTEGER  replicate1, number
-  -repN2, --replicate2 INTEGER  replicate2, number
-  --condition TEXT              condition name
-  -fn, --filename               file name
-  --split TEXT                  name split symbol and index
-  -h, --help                    Show this message and exit.
-
-
-```
-
-### Usage
-
-#### Prepare
-
-transcript TPM quantitative file is required for **astk** input. In the example analysis , we use RNA-seq data of mouse forebrain, midbrain and hindbrain RNA-Seq data from embryonic 11.5-16.5 day and p0. And **salmon** was used for transcript TPM.
-
-you can download data from [encode forbrain](https://www.encodeproject.org/search/?type=Experiment&control_type!=*&assay_term_name=polyA%20plus%20RNA-seq&replicates.library.biosample.donor.organism.scientific_name=Mus%20musculus&biosample_ontology.term_name=forebrain&status=released)
-
-**exammple**
-According to the [tutorial](https://combine-lab.github.io/alevin-tutorial/2019/selective-alignment/)
-
-```
-$ salmon index -t gentrome.fa.gz -d decoys.txt -p 12 -i salmon_index --gencode
-$ salmon quant -i salmon_index --gcBias --useVBOpt --seqBias  -r ENCFF329ACL.fastq.gz --validateMappings -o fb_e11.5_rep1 -p 30
-$ ls fb_e11.5_rep1
-aux_info  cmd_info.json  lib_format_counts.json  libParams  logs  quant.sf
-```
-
-> NOTE: --gencode is required.
-
-And we get following output including quantification data of fb embryonic development stages
-
-```
-$ ls data/quant/fb*/*quant.sf
-
-data/quant/fb_e10.5_rep1/quant.sf  data/quant/fb_e12.5_rep1/quant.sf  data/quant/fb_e14.5_rep1/quant.sf  data/quant/fb_e16.5_rep1/quant.sf
-data/quant/fb_e10.5_rep2/quant.sf  data/quant/fb_e12.5_rep2/quant.sf  data/quant/fb_e14.5_rep2/quant.sf  data/quant/fb_e16.5_rep2/quant.sf
-data/quant/fb_e11.5_rep1/quant.sf  data/quant/fb_e13.5_rep1/quant.sf  data/quant/fb_e15.5_rep1/quant.sf  data/quant/fb_p0_rep1/quant.sf
-data/quant/fb_e11.5_rep2/quant.sf  data/quant/fb_e13.5_rep2/quant.sf  data/quant/fb_e15.5_rep2/quant.sf  data/quant/fb_p0_rep2/quant.sf
-
-```
-
-#### meta
+### meta
 
 **meta** is used to generate contrast group metadata table for AS differential splicing analysis.
 
@@ -203,33 +176,9 @@ the output of **meta** is a CSV file and JSON file. CSV file is convenient for v
 
 ![fb_e11_meta.csv](demo/img/fb_e11_based_metadata.png)
 
-#### dsflow
+## AS event
 
-**dsflow** is wrapper of **generateEvent**, **generatePsi** and **diffSplice**. It's used to simplify the differential splicing analysis workflow. And above 7 contrast groups differential splicing analysis could be performed with one command line:
-
-```bash
-$ mkdir result
-$ astk dsflow -od result/fb_e11_based -md metadata/fb_e11_based.json \
-    -gtf gencode.vM25.annotation.gtf -t ALL &
-
-$ ls result/fb_e11_based
-dpsi  psi  ref  sig01  tpm
-```
-
-**dsflow** arguments:
-
-* -od: output directory
-* -md: meta data, the meta output json file
-* -gtf: genome annotation GTF file
-* -t: alternative splicing type, ALL is for all supported types.
-
-the output of **dsflow**  contain four directories:
-
-* ref is the directory including AS event reference annotation files
-* tpm is the directory including sample TPM files
-* psi is the directory including AS event PSI file
-* dpsi  is the directory including differential splicing result
-* sig01 is the directory including result that filter using pval < 0.05 and |PSI| > 0.1
+### SUPPA2
 
 #### generateEvent
 
@@ -297,23 +246,44 @@ $ astk diffSplice -psi result/fb_e11_based/psi/fb_SE_e1*.psi \
 * -exp: transcripts TPM expression files
 * -ref: ioe reference file
 * -o: output file
+ 
+### dsflow
+
+**dsflow** is re-implementation and wrapper of SUPPA2 sub-comment function (**generateEvent**, **generatePsi** and **diffSplice**). It's used to simplify the differential splicing analysis workflow.
+
+**dsflow** arguments:
+
+* -od: output directory
+* -md: meta data, the meta output json file
+* -gtf: genome annotation GTF file
+* -t: alternative splicing type, ALL is for all supported types.
+* -m: empirical or classical, the method to calculate the significance, default=empirical
+* -p: pval threshold value
+* -adpsi: absulte dpsi threshold value
+
+the output of **dsflow**  contain four directories:
+
+* ref is the directory including AS event reference annotation files
+* tpm is the directory including sample TPM files
+* psi is the directory including AS event PSI file
+* dpsi  is the directory including differential splicing result
+* sig01 is the directory including result that filter using pval < 0.05 and |PSI| > 0.1
+
+### AS event process
 
 #### sigFilter
 
 **sigFilter** is using for filter significant differential splicing event according to dPSI and p-value. It will generate significant  differential splicing events and associated PSI files. **sf** is short alias of **sigFilter**.
-
-```bash
-$ astk sf -i result/fb_e11_based/dpsi/fb_SE_e10_p0.dpsi \
-        -o result/fb_e11_based/dpsi/fb_SE_e10_p0.sig.dpsi \
-        -adpsi 0.1 -p 0.05
-```
 
 **sf** arguments
 
 * -i: input dpsi file
 * -od: output directory
 * -adpsi: absolute dPSI threshold value
-* -p: p-value threshold value
+* -p: p-value threshold value, defualt=0.05
+* -dpsi: dpsi threshold value, defualt=0
+* -sep: split dpsi file into two files according to dpsi > 0 and dpsi < 0
+* -app: the program that generates event file, defualt='auto'
 
 #### psiFilter
 
@@ -331,6 +301,19 @@ $ astk pf -i result/fb_e11_based/psi/fb_e11_p0_SE_c2.psi \
 * FILE: input psi file
 * -psi: when option value > 0, it denotes that select AS events that PSI > option value; however, when option value < 0, it denotes that select AS events that PSI < abs(option value)
 * -o: output file
+
+#### lenCluster
+
+**lenCluster** provide a function for cluster AS events based on alternative exon/intron  length. **lc** is short alias of **lenCluster**.
+
+**lc** arguments:
+
+* -i: input dpsi files
+* -lr: length range
+* -od: output directory
+
+
+### AS event analysis
 
 #### pca
 
@@ -426,22 +409,48 @@ $ astk upset -i result/fb_e11_based/sig01/fb_e11_12_SE.sig.dpsi \
 
 ![fb_upset.png](demo/img/fb_upset.png)
 
-#### lenCluster
+## Sequence feature
 
-**lenCluster** provide a function for cluster AS events based on alternative exon/intron  length. **lc** is short alias of **lenCluster**.
+### gcc
 
-```bash
-$ astk lc -i result/fb_e11_based/sig01/*dpsi -lr 1 51 251 1001 \
-    -od result/fb_e11_based/lenc
+Compute GC content of each splicing sites flank region
 
-```
+**gcc** arguments:
 
-**lc** arguments:
+* -e: AS event file
+* -od : output directory
+* -fi: genome fasta file
+* -bs: bin size or slide window size
+* -ef: exon flank width
+* -if: intron flank width
+* --includeSS: include splice site flank region when computing GC content
+* -app: the program that generates event file, default="app"
 
-* -i: input dpsi files
-* -lr: length range
-* -od: output directory
-* -fmt: figure format
+### sss
+
+Compute 5'/3' Splice site strength
+
+**sss** arguments:
+
+* -e: AS event file
+* -od : output directory
+* -fi: genome fasta file
+* -app: the program that generates event file, default="app"
+* -p: process number, default=4
+
+
+### elen
+
+ Compute exon or intron length
+
+**elen** arguments:
+
+* -e: AS event file
+* -od : output directory
+* -log: log2 transformation
+* -app: the program that generates event file, default="app"
+
+## function enrichment
 
 #### enrich
 
@@ -487,6 +496,21 @@ $ astk ecmp -i result/fb_e11_based/lenc/*/fb_e11_12_SE.sig.dpsi \
 * -org : organism, for example, ‘hs’ for human, ‘mm’ for mouse
 
 ![GO.cmp.BP.png](demo/img/enrich/fb_e11_12_SE_lc/GO.cmp.BP.qval0.1_pval0.1.png)
+
+#### nease
+
+**nease** is used for genes GO term enrichment enrichment. GO term enrichment map networks and enrichment clustering are provided.
+
+**nease** arguments:
+
+* -i: dpsi file
+* -od : output directory
+* -qval : q-value
+* -org : organism, only support Human
+* -db: nease support enrichment database,[PharmGKB|HumanCyc|Wikipathways|Reactome|KEGG|SMPDB|Signalink|NetPath|EHMN|INOH|BioCarta|PID]
+
+
+## motif analysis
 
 #### motifEnrich
 
@@ -580,6 +604,9 @@ Arguments:
 * -mm: motif meme file
 * -od: output directory
 * -fi: genome fasta, need index
+
+
+## epigenetic analysis
 
 #### signalProfile
 
